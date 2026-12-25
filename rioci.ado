@@ -1,4 +1,4 @@
-*! version 1.0.2  16jul2026
+*! version 1.0.3  25dec2026
 program rioci
     
     version 11.2
@@ -40,7 +40,7 @@ program rioci
     if ("`tab'" != "notab") ///
         local tab tab
     
-    rioc prediction outcome [fweight = pop] , `tab' `options'
+    version `=_caller()' : rioc prediction outcome [fweight = pop] , `tab' `options'
     
     if ("`replace'" == "replace") ///
         restore , not
@@ -54,7 +54,8 @@ exit
 /*  _________________________________________________________________________
                                                               Version history
 
+1.0.3   25dec2026   pass caller version through to `rioc`
 1.0.2   16jul2026   bug fix: insert missing comma in `restore , not`
-                    unroll loop for parsing for increased readability
+                    unroll loop for increased readability
 1.0.1   16may2025   code polished
-1.0.0   26jan2021
+1.0.0   26jan2021   initial release

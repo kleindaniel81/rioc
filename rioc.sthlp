@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.0.4  16jul2026}{...}
+{* *! version 2.0.5  25dec2026}{...}
 {cmd:help rioc}
 {hline}
 
@@ -34,9 +34,10 @@ Immediate command
 
 
 {p 5 8 2}
-where {it:prediction} (also: {it:classvar}) holds the predicted state 
-(classification) and {it:outcome} (also: {it:refvar}) holds the true 
-(actual) state. 
+where {it:prediction} (called {it:classvar} in related commands) 
+holds the predicted state (sometimes called classification) 
+and {it:outcome} (called {it:refvar} in related commands) 
+holds the true (actual) state. 
 
 {p 8 8 2}
 {it:#TP} is the number of true positives, {it:#FP} is the 
@@ -57,7 +58,7 @@ and maximum possible proportion of correctly classified subjects
 {p_end}
 {synopt:{opt kappa}}calculate Cohen's kappa
 {p_end}
-{synopt:{opt sezero}}calculate the standard error for testing against zero
+{synopt:{opt sezero}}calculate the standard error for testing against the null value of zero
 {p_end}
 {synopt:{opt small:sample}}calculate confidence interval for RIOC in 
 small samples
@@ -139,7 +140,7 @@ with the default exact method;
 Note that all predefined {it:stats} require that the variables are 
 specified in correct order: {it:prediction} {it:outcome}.
 
-{phang}
+{phang2}
 {cmd:stats(}{it:name}{cmd::} {it:numerator}{cmd:/}{it:denominator}{cmd:)} 
 is an alternative syntax for {opt stats()} 
 that defines proportions to be calculated. 
@@ -153,30 +154,30 @@ For example, in {it:numerator} and {it:denominator},
 and {cmd:n} refers to the total number of subjects. 
 The notation follows Copas and Loeber (1990):
 
-{phang2}{cmd:a}{bind:  }true positives{bind:  }(synonym:{cmd: TP}){p_end}
-{phang2}{cmd:b}{bind:  }false positives{bind: }(synonym:{cmd: FP}){p_end}
-{phang2}{cmd:c}{bind:  }false negatives{bind: }(synonym:{cmd: FN}){p_end}
-{phang2}{cmd:d}{bind:  }true negatives{bind:  }(synonym:{cmd: TN}){p_end}
-{phang2}{cmd:e}{bind:  }{cmd:a} + {cmd:b}{bind:           }(synonym:{cmd: r1}){p_end}
-{phang2}{cmd:f}{bind:  }{cmd:a} + {cmd:c}{bind:           }(synonym:{cmd: c1}){p_end}
-{phang2}{cmd:n}{bind:  }{cmd:a} + {cmd:c} + {cmd:b} + {cmd:d}{bind:   }(synonym:  {cmd:N}){p_end}
+{phang3}{cmd:a}{bind:  }true positives{bind:  }(synonym:{cmd: TP}){p_end}
+{phang3}{cmd:b}{bind:  }false positives{bind: }(synonym:{cmd: FP}){p_end}
+{phang3}{cmd:c}{bind:  }false negatives{bind: }(synonym:{cmd: FN}){p_end}
+{phang3}{cmd:d}{bind:  }true negatives{bind:  }(synonym:{cmd: TN}){p_end}
+{phang3}{cmd:e}{bind:  }{cmd:a} + {cmd:b}{bind:           }(synonym:{cmd: r1}){p_end}
+{phang3}{cmd:f}{bind:  }{cmd:a} + {cmd:c}{bind:           }(synonym:{cmd: c1}){p_end}
+{phang3}{cmd:n}{bind:  }{cmd:a} + {cmd:c} + {cmd:b} + {cmd:d}{bind:   }(synonym:  {cmd:N}){p_end}
 
-{phang2}{...}
+{phang3}{...}
 More than one {it:stat} may be defined. 
 For example, sensitivity (the true positive rate) 
 and specificity (the true negative rate) 
 may be obtained as 
 
-{p 12 12 2}
+{p 16 16 2}
 {cmd:. rioc} {it:...} {cmd:, stats(Sens: TP/(TP+FN) Spec: TN/(TN+FP))}
 
-{phang2}{...}
+{phang3}{...}
 Note that both {it:numerator} and {it:denominator} 
 must be enclosed in parentheses if they contain spaces. 
 More technically, the defined {it:stats} consist out of 5 tokens: 
 {it:name}, {cmd::}, {it:numerator}, {cmd:/}, and {it:denominator}.
 
-{phang2}
+{phang3}
 Although, technically, {cmd:rioc} can compute risk-ratios, 
 e.g., {cmd: stats(LRpos: (a*(n-f))/(f*b))}, 
 the confidence intervals are still calculated using {helpb ci:cii}; 
@@ -194,11 +195,13 @@ to obtain the same standard error as Stata's {helpb kap} command.
 {opt sezero} 
 calculates the standard error of RIOC 
 (and kappa, if {opt kappa} is also specified) 
-for testing against zero. 
-For the RIOC, the p-value 
+for testing that the coefficient equals zero. 
+The standard error is only valid for testing against a null value of zero 
+and should not be used for constructing confidence intervals.
+For the RIOC, the respective p-value 
 matches the p-value of Pearson's chi-squared test with 1 degree of freedom; 
 for kappa, the standard error and z-value 
-match those of Stata's {helpb kap} commmand. 
+match those reported by Stata's {helpb kap} commmand. 
 Note that confidence intervals are not affected by {opt sezero}.
 
 {phang}
@@ -213,7 +216,7 @@ standard errors are not calculated, unless {opt sezero} is also specified.
 {phang}
 {opt level(#)} 
 specifies the confidence level, as a percentage, for confidence intervals. 
-The default is {cmd:level({ccl level})} (see {helpb level:c(level)}).
+The default is {cmd:level({ccl level})}; see {helpb level:c(level)}.
 
 {marker opt_di}{...}
 {phang}
@@ -319,9 +322,17 @@ errors of kappa and weighted kappa. Psychological Bulletin, 72, 323--327.
 {title:Acknowledgments}
 
 {pstd}
+Dirk Enzmann identified a bug 
+that caused the standard error of Cohen's kappa 
+to depend on the order of the variables.
+
+{pstd}
+Mike Lacy first came up with the name {cmd:rioc}.
+
+{pstd}
 A first version of {cmd:rioc} appeared on 
 {browse "https://www.statalist.org/forums/forum/general-stata-discussion/general/1590550-relative-improvement-over-chance-modified-kappa?p=1590918#post1590918":Statalist} as 
-part of a discussion with Rich Goldstein, Eric Melse, and Mike Lacy. 
+part of a discussion with Rich Goldstein, Eric Melse, and Mike Lacy.  
 
 
 {title:Support}

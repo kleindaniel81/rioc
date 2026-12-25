@@ -1,4 +1,4 @@
-*! version 2.0.4  16jul2026
+*! version 2.0.5  25dec2026
 program rioc , rclass byable(recall)
     
     version 11.2
@@ -141,7 +141,7 @@ program rioc , rclass byable(recall)
     
     if ("`kappa'" == "kappa") {
         
-        Kappa `table' `F' `e' `f' `n' , level(`level') ///
+        Kappa `table' `F' `n' , level(`level') ///
             `smallsample' `sezero' `asr' `chi2'
         
     }
@@ -301,7 +301,7 @@ program Parse_stats
             if ( !`: list Usname in shortcuts' ) {
                 
                 display as err `"`sname' invalid"'
-                error_stats
+                Error_stats
                 
             }
             
@@ -315,12 +315,12 @@ program Parse_stats
         
         capture noisily confirm name `sname'        
         if ( _rc ) ///
-            error_stats
+            Error_stats
         
         if ("`slash'" != "/") {
             
             display as err `"'`slash'' found where / expected"'
-            error_stats
+            Error_stats
             
         }
         
@@ -337,11 +337,11 @@ program Parse_stats
             
             capture noisily local `nd' = ``nd''
             if ( _rc ) ///
-                error_stats
+                Error_stats
             
             capture noisily numlist "``nd''" , integer range(>0)
             if ( _rc ) ///
-                error_stats
+                Error_stats
             
         }
         
@@ -359,7 +359,7 @@ program Parse_stats
 end
 
 
-program error_stats
+program Error_stats
     
     display as err "above applies to option {bf:stats()}"
     exit 198
@@ -372,8 +372,12 @@ program Kappa
     syntax anything [ , level(cilevel) smallsample sezero asr chi2 ]
     
     tokenize `anything'
-    args table F e f n
-        
+    args table F n
+    
+    // original table cells; orientation matters for std. err.
+    local e = `F'[1,1]+`F'[1,2]
+    local f = `F'[1,1]+`F'[2,1]
+    
     tempname po pe kappa
     
     scalar `po'    = (`F'[1, 1]+`F'[2, 2])/`n'
@@ -527,6 +531,8 @@ exit
 /*  _________________________________________________________________________
                                                               Version history
 
+2.0.5   25dec2016   bug fix std. err. of kappa when e < f
+                    minor code polish
 2.0.4   16jul2026   code polish and revised comments
 2.0.3   16may2025   code polished
 2.0.2   23mar2021   more typos in comments
